@@ -1,0 +1,24 @@
+{
+  "name": "automation-realpha",
+  "version": "1.0.0",
+  "description": "Automation repo for realpha main site",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:aichat:login": "playwright test tests/auth/loginaichat*.spec.ts --project=chromium --workers=1 --headed",
+    "test:aichat:login:negative": "playwright test tests/auth/loginaichat-negative.spec.ts --project=chromium --workers=1 --headed",
+    "test:aichat:logout": "playwright test tests/auth/logoutaichat.spec.ts --project=chromium --workers=1 --headed",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}
