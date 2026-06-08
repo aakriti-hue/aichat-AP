@@ -53,7 +53,7 @@ export async function pauseForCaseReview(page: Page, label = 'Case complete') {
 
   if (delay > 0) {
     await showReviewLabel(page, label);
-    await page.waitForTimeout(delay);
+    await page.waitForTimeout(delay).catch(() => undefined);
   }
 }
 
@@ -62,6 +62,6 @@ export async function pauseForStepReview(page: Page, label: string) {
 
   if (delay > 0) {
     await showReviewLabel(page, label);
-    await page.waitForTimeout(delay);
+    await page.waitForTimeout(delay).catch(() => undefined);
   }
 }

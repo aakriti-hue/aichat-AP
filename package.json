@@ -7,6 +7,7 @@
     "test": "playwright test",
     "test:aichat:login": "playwright test tests/auth/loginaichat*.spec.ts --project=chromium --workers=1 --headed",
     "test:aichat:login:negative": "playwright test tests/auth/loginaichat-negative.spec.ts --project=chromium --workers=1 --headed",
+    "test:aichat:logout": "playwright test tests/auth/logoutaichat.spec.ts --project=chromium --workers=1 --headed",
     "test:headed": "playwright test --headed",
     "test:report": "playwright show-report"
   },

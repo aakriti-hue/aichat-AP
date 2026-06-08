@@ -1,23 +1,25 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import { pauseForStepReview } from '../../utils/viewCase';
+
+const PASSWORD_LOGIN_PATH = '/auth/login/password';
+const PASSWORD_LOGIN_URL = /\/auth\/login\/password/;
+const DASHBOARD_URL = /\/dashboard/;
 
 export default class LoginAichatPage {
   constructor(private page: Page) {}
 
-  passwordLoginLink() {
-    return this.page.getByRole('link', { name: /^Login with Password$/i });
-  }
-
   emailInput() {
     return this.page
-      .getByLabel('Email', { exact: true })
-      .or(this.page.getByRole('textbox', { name: /^Email$/i }))
+      .getByRole('textbox', { name: /^Email$/i })
+      .or(this.page.getByLabel('Email', { exact: true }))
+      .or(this.page.locator('input[name="email"]'))
       .first();
   }
 
   passwordInput() {
     return this.page
-      .getByLabel('Password', { exact: true })
+      .getByRole('textbox', { name: /^Password$/i })
+      .or(this.page.getByLabel('Password', { exact: true }))
       .or(this.page.locator('input[type="password"]'))
       .first();
   }
@@ -27,24 +29,20 @@ export default class LoginAichatPage {
   }
 
   async goto() {
-    await this.page.goto('/auth/login');
-    await this.reviewStep('Opened login page');
+    await this.gotoPasswordLogin();
   }
 
   async gotoPasswordLogin() {
-    await this.goto();
-    await this.openPasswordLogin();
+    await this.page.goto(PASSWORD_LOGIN_PATH);
+    await expect(this.page).toHaveURL(PASSWORD_LOGIN_URL);
+    await this.reviewStep('Opened password login page');
+    await this.expectPasswordLoginForm();
   }
 
   async openPasswordLogin() {
-    const passwordLoginLink = this.passwordLoginLink();
-
-    if (await this.isVisible(passwordLoginLink)) {
-      await Promise.all([
-        this.page.waitForURL(/\/auth\/login\/password/, { timeout: 10000 }).catch(() => undefined),
-        passwordLoginLink.click(),
-      ]);
-      await this.reviewStep('Clicked Login with Password');
+    if (!PASSWORD_LOGIN_URL.test(this.page.url())) {
+      await this.gotoPasswordLogin();
+      return;
     }
 
     await this.expectPasswordLoginForm();
@@ -90,17 +88,19 @@ export default class LoginAichatPage {
   }
 
   async loginWithPassword(email: string, password: string) {
-    await this.openPasswordLogin();
+    await this.expectPasswordLoginForm();
     await this.fillPasswordCredentials(email, password);
     await this.submitLogin();
   }
 
   async selectWorkspace(workspaceName: string) {
-    if (/\/dashboard/.test(this.page.url())) {
+    if (DASHBOARD_URL.test(this.page.url())) {
       return;
     }
 
-    const workspace = this.page.getByRole('button', { name: workspaceName });
+    const workspace = this.page.getByRole('button', {
+      name: new RegExp(escapeRegExp(workspaceName), 'i'),
+    });
 
     try {
       await workspace.waitFor({ state: 'visible', timeout: 15000 });
@@ -108,30 +108,25 @@ export default class LoginAichatPage {
       await workspace.click();
       await this.reviewStep(`Workspace selected: ${workspaceName}`);
     } catch {
-      if (!/\/dashboard/.test(this.page.url())) {
+      if (!DASHBOARD_URL.test(this.page.url())) {
         throw new Error(`Workspace "${workspaceName}" was not visible and the page did not reach dashboard.`);
       }
     }
   }
 
-  async fullLogin(email: string, password: string, workspaceName = 'CG CGRM') {
-    await this.goto();
+  async fullLogin(email: string, password: string, workspaceName = 'Aakriti WS') {
+    await this.gotoPasswordLogin();
     await this.loginWithPassword(email, password);
     await this.selectWorkspace(workspaceName);
-    await expect(this.page).toHaveURL(/\/dashboard/);
+    await expect(this.page).toHaveURL(DASHBOARD_URL);
     await this.reviewStep('Dashboard is visible');
   }
 
   private async reviewStep(label: string) {
     await pauseForStepReview(this.page, label);
   }
+}
 
-  private async isVisible(locator: Locator, timeout = 5000) {
-    try {
-      await locator.waitFor({ state: 'visible', timeout });
-      return true;
-    } catch {
-      return false;
-    }
-  }
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

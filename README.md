@@ -65,6 +65,9 @@ CASE_VIEW_MS=7000 npm run test:aichat:login
 Run only AI Chat negative login scenarios:
 npm run test:aichat:login:negative
 
+Run AI Chat logout scenarios:
+npm run test:aichat:logout
+
 Run on production:
 
 Mac/Linux:

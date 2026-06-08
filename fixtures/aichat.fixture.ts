@@ -122,7 +122,7 @@ async function restoreStoredSession(page: Page, metaPath: string) {
 
 export const test = base.extend<Fixtures>({
   role: ['DEFAULT', { option: true }],
-  workspaceName: ['CG CGRM', { option: true }],
+  workspaceName: ['Aakriti WS', { option: true }],
   reuseSession: [true, { option: true }],
 
   page: async ({ browser, role, workspaceName, reuseSession }, use, testInfo) => {
